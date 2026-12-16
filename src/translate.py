@@ -75,9 +75,16 @@ def translate_dataframe(
 class NllbTranslator:
     def __init__(self) -> None:
         try:
-            import torch
-            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-        except ImportError as error:
+            import importlib
+
+            torch = importlib.import_module("torch")
+            transformers = importlib.import_module("transformers")
+            AutoModelForSeq2SeqLM = getattr(
+                transformers,
+                "AutoModelForSeq2SeqLM",
+            )
+            AutoTokenizer = getattr(transformers, "AutoTokenizer")
+        except (AttributeError, ImportError, ModuleNotFoundError) as error:
             raise RuntimeError(
                 "Translation dependencies are missing. Rebuild the Airflow "
                 "image with the translation extra installed."
